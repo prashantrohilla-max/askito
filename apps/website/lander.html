@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex-OS | Biological Memory for AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #050505;
+            --grid-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Grid Background */
+        .bg-grid {
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px),
+            linear-gradient(to right, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
+        }
+
+        /* Glitch Effect on Hover */
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #d4d4d4;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        /* Scanline */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.02), rgba(255,255,255,0));
+            animation: scan 8s linear infinite;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes scan {
+            0% { top: -100px; }
+            100% { top: 100%; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border: 1px solid #000;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .border-glow {
+            transition: box-shadow 0.3s ease;
+        }
+        .border-glow:hover {
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            border-color: #666;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 bg-grid z-[-1]"></div>
+    <div class="scanline"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 top-0 border-b border-white/10 bg-black/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-3 h-3 bg-white"></div>
+                <span class="font-mono font-bold tracking-tighter text-lg">CORTEX_OS</span>
+            </div>
+            <div class="hidden md:flex gap-8 font-mono text-xs text-neutral-400">
+                <a href="#architecture" class="hover:text-white transition-colors">ARCHITECTURE</a>
+                <a href="#manifesto" class="hover:text-white transition-colors">MANIFESTO</a>
+                <a href="#api" class="hover:text-white transition-colors">API</a>
+            </div>
+            <a href="#" class="font-mono text-xs border border-white/20 px-4 py-2 hover:bg-white hover:text-black transition-all">
+                GET ACCESS
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-48 md:pb-32 px-6 border-b border-white/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="inline-block mb-6 border border-white/20 px-3 py-1 bg-white/5">
+                <span class="font-mono text-xs text-neutral-300">v1.0.0 [STABLE] :: SYSTEM_ONLINE</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-bold tracking-tighter leading-[0.9] mb-8">
+                STOP BUILDING <br>
+                <span class="text-neutral-500">STATELESS</span> AGENTS.
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-neutral-400 max-w-2xl leading-relaxed mb-12">
+                Vector databases are just search engines. Cortex-OS is a biological memory architecture with sleep cycles, forgetting curves, and temporal reasoning.
+            </p>
+
+            <div class="flex flex-col md:flex-row gap-4">
+                <button class="bg-white text-black px-8 py-4 font-mono font-bold text-sm hover:bg-neutral-200 transition-colors flex items-center gap-2 group">
+                    <span>docker pull cortex-os</span>
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </button>
+                <button class="border border-white/20 px-8 py-4 font-mono text-sm hover:border-white transition-colors text-neutral-400 hover:text-white">
+                    READ THE WHITE PAPER
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Problem / Stats -->
+    <section class="grid grid-cols-1 md:grid-cols-3 border-b border-white/10">
+        <div class="p-12 border-b md:border-b-0 md:border-r border-white/10">
+            <h3 class="font-mono text-xs text-neutral-500 mb-2">THE PROBLEM</h3>
+            <p class="text-2xl font-bold">Context Rot</p>
+            <p class="text-neutral-400 mt-4 text-sm">RAG systems accumulate noise. Without forgetting, accuracy degrades linearly over time.</p>
+        </div>
+        <div class="p-12 border-b md:border-b-0 md:border-r border-white/10">
+            <h3 class="font-mono text-xs text-neutral-500 mb-2">THE LIMITATION</h3>
+            <p class="text-2xl font-bold">Temporal Blindness</p>
+            <p class="text-neutral-400 mt-4 text-sm">Standard vectors can't tell the difference between "User is married" (2020) and "User is divorced" (2024).</p>
+        </div>
+        <div class="p-12">
+            <h3 class="font-mono text-xs text-neutral-500 mb-2">THE GAP</h3>
+            <p class="text-2xl font-bold">No Sleep Cycle</p>
+            <p class="text-neutral-400 mt-4 text-sm">Biological intelligence requires offline consolidation. Your agent is an insomniac.</p>
+        </div>
+    </section>
+
+    <!-- Architecture Grid -->
+    <section id="architecture" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-end justify-between mb-12">
+                <h2 class="text-4xl font-bold tracking-tight">SYSTEM ARCHITECTURE</h2>
+                <span class="font-mono text-xs text-neutral-500 hidden md:block">/// PIPELINE_VISUALIZATION</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 h-auto">
+                
+                <!-- Card 1: Ingestion -->
+                <div class="lg:col-span-4 border border-white/10 bg-white/[0.02] p-8 border-glow">
+                    <div class="w-8 h-8 border border-white/20 flex items-center justify-center mb-6 font-mono text-xs">01</div>
+                    <h3 class="text-xl font-bold mb-2">Hippocampus</h3>
+                    <p class="text-neutral-400 text-sm mb-6">Lossless semantic compression. Raw text is atomized into triples before storage.</p>
+                    <div class="font-mono text-[10px] text-neutral-500 bg-black p-4 border border-white/5">
+                        > INGEST stream<br>
+                        > EXTRACT facts<br>
+                        > COMPRESS 90%<br>
+                        > STATUS: OK
+                    </div>
+                </div>
+
+                <!-- Card 2: Storage -->
+                <div class="lg:col-span-4 border border-white/10 bg-white/[0.02] p-8 border-glow">
+                    <div class="w-8 h-8 border border-white/20 flex items-center justify-center mb-6 font-mono text-xs">02</div>
+                    <h3 class="text-xl font-bold mb-2">Temporal Graph</h3>
+                    <p class="text-neutral-400 text-sm mb-6">Bi-temporal modeling (Valid Time vs Transaction Time). Hybrid vector + graph index.</p>
+                    <div class="relative h-24 w-full border border-white/5 bg-black overflow-hidden">
+                        <!-- CSS Graph Visual -->
+                        <div class="absolute top-1/2 left-1/2 w-2 h-2 bg-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+                        <div class="absolute top-1/4 left-1/4 w-1 h-1 bg-neutral-600 rounded-full"></div>
+                        <div class="absolute bottom-1/4 right-1/4 w-1 h-1 bg-neutral-600 rounded-full"></div>
+                        <div class="absolute top-1/2 left-1/2 w-full h-[1px] bg-white/10 -translate-x-1/2 -translate-y-1/2 rotate-45"></div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Maintenance -->
+                <div class="lg:col-span-4 border border-white/10 bg-white/[0.02] p-8 border-glow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-2">
+                        <div class="w-2 h-2 bg-white animate-pulse rounded-full"></div>
+                    </div>
+                    <div class="w-8 h-8 border border-white/20 flex items-center justify-center mb-6 font-mono text-xs">03</div>
+                    <h3 class="text-xl font-bold mb-2">Sleep Cycle</h3>
+                    <p class="text-neutral-400 text-sm mb-6">Background consolidation. Prunes weak memories, reinforces strong ones, rewrites system prompts.</p>
+                    <div class="font-mono text-xs text-white/50">
+                        03:00 AM :: PRUNING_STARTED<br>
+                        03:05 AM :: DECAY_APPLIED<br>
+                        03:10 AM :: OPTIMIZATION_COMPLETE
+                    </div>
+                </div>
+
+                <!-- Wide Card: Code -->
+                <div class="lg:col-span-12 border border-white/10 bg-black p-8 mt-6">
+                    <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                        <span class="font-mono text-sm text-neutral-400">cortex_daemon.py</span>
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-neutral-800"></div>
+                            <div class="w-3 h-3 rounded-full bg-neutral-800"></div>
+                        </div>
+                    </div>
+                    <pre class="font-mono text-sm text-neutral-300 overflow-x-auto"><code><span class="text-neutral-600"># The Sleep Cycle: Where the magic happens</span>
+<span class="text-white">def</span> <span class="text-white">run_sleep_cycle</span>(graph):
+    <span class="text-neutral-500">"""Consolidate memory and prune noise."""</span>
+    
+    <span class="text-neutral-600"># 1. Biological Decay (Ebbinghaus Curve)</span>
+    graph.query(<span class="text-neutral-400">"MATCH (n)-[r]->() WHERE r.last_seen < NOW() - 24h SET r.weight *= 0.9"</span>)
+
+    <span class="text-neutral-600"># 2. Pruning (Forgetting)</span>
+    graph.query(<span class="text-neutral-400">"MATCH ()-[r]->() WHERE r.weight < 0.1 DELETE r"</span>)
+
+    <span class="text-neutral-600"># 3. Procedural Optimization</span>
+    failures = graph.get_failures()
+    <span class="text-white">if</span> failures:
+        system_prompt.rewrite(failures)</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases -->
+    <section class="bg-white text-black py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold tracking-tight mb-16">DEPLOYMENT VECTORS</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="font-mono text-lg font-bold mb-4 border-b border-black/20 pb-2">01 // LEGAL & COMPLIANCE</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        Replace keyword search with evidence chains. Trace entity ownership through time. Immutable audit logs for every fact retrieved.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-mono text-lg font-bold mb-4 border-b border-black/20 pb-2">02 // LONG-RUNNING AGENTS</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        Agents that code for months without forgetting the tech stack. Procedural memory updates the system prompt based on user rejection.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-mono text-lg font-bold mb-4 border-b border-black/20 pb-2">03 // MULTI-MODAL IOT</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        "Where did I leave my keys?" Cortex links visual embeddings to semantic location nodes. It doesn't just read; it sees.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-mono text-lg font-bold mb-4 border-b border-black/20 pb-2">04 // FORENSICS</h3>
+                    <p class="text-neutral-600 leading-relaxed">
+                        Connect disconnected documents. Find the link between the email in 2022 and the transaction in 2025.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 px-6 border-t border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+            <div>
+                <h2 class="font-mono font-bold text-2xl tracking-tighter mb-2">CORTEX_OS</h2>
+                <p class="text-neutral-500 text-sm">Memory as a Service.</p>
+            </div>
+            
+            <div class="flex gap-8 font-mono text-xs">
+                <a href="#" class="hover:text-white text-neutral-500 transition-colors">GITHUB</a>
+                <a href="#" class="hover:text-white text-neutral-500 transition-colors">DOCUMENTATION</a>
+                <a href="#" class="hover:text-white text-neutral-500 transition-colors">DISCORD</a>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-white/5 text-center md:text-left">
+            <p class="font-mono text-[10px] text-neutral-600">
+                SYSTEM STATUS: OPERATIONAL <br>
+                © 2026 CORTEX LABS. ALL RIGHTS RESERVED.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

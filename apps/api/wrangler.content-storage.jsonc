@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "askito-content-storage",
+  "main": "src/workers/content-storage/index.ts",
+  "compatibility_date": "2025-12-01",
+
+  // Hyperdrive connection to Neon Postgres
+  "hyperdrive": [
+    {
+      "binding": "DATABASE",
+      "id": "67e5c6e6dd21422e8f5cd8d974e8fd6a"
+    }
+  ],
+
+  // R2 bucket for HTML storage
+  "r2_buckets": [
+    {
+      "binding": "CONTENT_STORAGE",
+      "bucket_name": "askito-content",
+      "preview_bucket_name": "askito-content-preview"
+    }
+  ],
+
+  // Queue consumer (receives content from API)
+  // Queue producer (sends to content processing)
+  "queues": {
+    "consumers": [
+      {
+        "queue": "content-storage",
+        "max_batch_size": 10,
+        "max_batch_timeout": 30,
+        "max_retries": 3,
+        "dead_letter_queue": "content-storage-dlq"
+      }
+    ],
+    "producers": [
+      {
+        "binding": "CONTENT_PROCESSING_QUEUE",
+        "queue": "content-processing"
+      }
+    ]
+  },
+
+  // Observability
+  "observability": {
+    "enabled": true
+  },
+
+  // Compatibility flags for modern JavaScript
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

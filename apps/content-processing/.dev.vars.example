@@ -1,0 +1,4 @@
+# Google Gemini API key for AI content processing
+# Obtain from: https://aistudio.google.com/apikey
+# If omitted, the worker falls back to mock data (dev only)
+GOOGLE_GEMINI_API_KEY=

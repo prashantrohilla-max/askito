@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "askito-analytics",
+  "main": "src/workers/analytics/index.ts",
+  "compatibility_date": "2025-12-01",
+
+  // Hyperdrive connection to Neon Postgres
+  "hyperdrive": [
+    {
+      "binding": "DATABASE",
+      "id": "67e5c6e6dd21422e8f5cd8d974e8fd6a"
+    }
+  ],
+
+  // Queue consumer - processes analytics events in batches
+  "queues": {
+    "consumers": [
+      {
+        "queue": "analytics-events",
+        "max_batch_size": 100,
+        "max_batch_timeout": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "analytics-events-dlq"
+      }
+    ]
+  },
+
+  // Observability
+  "observability": {
+    "enabled": true
+  },
+
+  // Compatibility flags for modern JavaScript
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

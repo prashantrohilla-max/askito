@@ -1,0 +1,24 @@
+{
+  "name": "@askito/content-processing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@askito/db": "workspace:*",
+    "@askito/types": "workspace:*",
+    "@google/genai": "1.38.0",
+    "drizzle-orm": "0.45.1",
+    "pg": "8.17.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260127.0",
+    "@types/pg": "8.16.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.63.0"
+  }
+}

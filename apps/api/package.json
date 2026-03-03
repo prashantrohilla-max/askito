@@ -1,0 +1,30 @@
+{
+  "name": "@askito/api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:all": "wrangler deploy && wrangler deploy -c wrangler.content-storage.jsonc && wrangler deploy -c wrangler.analytics.jsonc",
+    "tail": "wrangler tail",
+    "dev:content-storage": "wrangler dev -c wrangler.content-storage.jsonc",
+    "deploy:content-storage": "wrangler deploy -c wrangler.content-storage.jsonc",
+    "tail:content-storage": "wrangler tail -c wrangler.content-storage.jsonc",
+    "dev:analytics": "wrangler dev -c wrangler.analytics.jsonc",
+    "deploy:analytics": "wrangler deploy -c wrangler.analytics.jsonc",
+    "tail:analytics": "wrangler tail -c wrangler.analytics.jsonc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@askito/db": "workspace:*",
+    "@askito/types": "workspace:*",
+    "drizzle-orm": "0.45.1",
+    "pg": "8.17.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260127.0",
+    "@types/pg": "8.16.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.63.0"
+  }
+}

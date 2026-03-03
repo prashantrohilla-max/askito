@@ -1,0 +1,28 @@
+{
+  "name": "askito",
+  "private": true,
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "workerd",
+      "protobufjs",
+      "unrs-resolver"
+    ]
+  },
+  "scripts": {
+    "dev:platform": "pnpm --filter @askito/platform dev",
+    "dev:api": "pnpm --filter @askito/api dev",
+    "dev:processing": "pnpm --filter @askito/content-processing dev",
+    "dev:widget": "pnpm --filter @askito/widget dev",
+    "dev:website": "pnpm --filter @askito/website dev",
+    "deploy:platform": "pnpm --filter @askito/platform run deploy",
+    "deploy:api": "pnpm --filter @askito/api run deploy",
+    "deploy:processing": "pnpm --filter @askito/content-processing run deploy",
+    "deploy:widget": "pnpm --filter @askito/widget run deploy",
+    "deploy:website": "pnpm --filter @askito/website run deploy",
+    "deploy:backend": "pnpm run deploy:api && pnpm run deploy:processing && pnpm run deploy:platform",
+    "deploy:all": "pnpm run deploy:backend && pnpm run deploy:widget && pnpm run deploy:website",
+    "typecheck": "pnpm -r run typecheck"
+  }
+}

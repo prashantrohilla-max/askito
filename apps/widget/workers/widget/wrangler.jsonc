@@ -1,0 +1,54 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "askito-widget-cdn",
+  "main": "cdn.ts",
+  "compatibility_date": "2025-01-01",
+
+  // Custom domain - deploys to cdn.askito.ai
+  "routes": [
+    {
+      "pattern": "cdn.askito.ai",
+      "custom_domain": true
+    }
+  ],
+
+  // Environment variables
+  "vars": {
+    "VERSION": "1.0.0"
+  },
+
+  // Hyperdrive connection to Neon Postgres (for domain validation on KV miss)
+  "hyperdrive": [
+    {
+      "binding": "DATABASE",
+      "id": "67e5c6e6dd21422e8f5cd8d974e8fd6a"
+    }
+  ],
+
+  // KV namespace for widget config cache (shared with API worker)
+  "kv_namespaces": [
+    {
+      "binding": "CONTENT_CACHE",
+      "id": "43dda2b3206b428cb965a23eeb8eec61"
+    }
+  ],
+
+  // Import built widget and CSS as text
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.txt", "**/*.css"],
+      "fallthrough": true
+    }
+  ],
+
+  // Observability
+  "observability": {
+    "enabled": true
+  },
+
+  // Compatibility flags for modern JavaScript
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

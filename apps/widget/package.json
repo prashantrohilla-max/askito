@@ -1,0 +1,27 @@
+{
+  "name": "@askito/widget",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --config vite.config.widget.ts",
+    "dev": "vite build --config vite.config.widget.ts --watch",
+    "preview": "pnpm run build && cd workers/widget && wrangler dev",
+    "deploy": "pnpm run build && cd workers/widget && wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pg": "^8.17.2"
+  },
+  "devDependencies": {
+    "@askito/types": "workspace:*",
+    "@cloudflare/workers-types": "4.20260127.0",
+    "@preact/preset-vite": "^2.10.2",
+    "@types/node": "^25.3.0",
+    "preact": "^10.28.1",
+    "terser": "^5.37.0",
+    "typescript": "5.9.3",
+    "vite": "^6.0.7",
+    "wrangler": "4.63.0"
+  }
+}

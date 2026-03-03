@@ -1,0 +1,100 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "askito-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+
+  // Custom domain - deploys to api.askito.ai
+  "routes": [
+    {
+      "pattern": "api.askito.ai",
+      "custom_domain": true
+    }
+  ],
+
+  // Hyperdrive connection to Neon Postgres
+  "hyperdrive": [
+    {
+      "binding": "DATABASE",
+      "id": "67e5c6e6dd21422e8f5cd8d974e8fd6a"
+    }
+  ],
+
+  // KV namespace for content caching
+  "kv_namespaces": [
+    {
+      "binding": "CONTENT_CACHE",
+      "id": "43dda2b3206b428cb965a23eeb8eec61"
+    }
+  ],
+
+  // Durable Objects for per-widget state
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "WIDGET_DO",
+        "class_name": "WidgetDurableObject"
+      }
+    ]
+  },
+
+  // Durable Object migrations
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": ["WidgetDurableObject"]
+    }
+  ],
+
+  // Queues for async processing
+  "queues": {
+    "producers": [
+      {
+        "binding": "ANALYTICS_QUEUE",
+        "queue": "analytics-events"
+      },
+      {
+        "binding": "CONTENT_STORAGE_QUEUE",
+        "queue": "content-storage"
+      }
+    ]
+  },
+
+  // Rate limiting per endpoint (sliding window, per-IP)
+  "ratelimits": [
+    {
+      "name": "RATE_LIMIT_CHECK",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    },
+    {
+      "name": "RATE_LIMIT_PROCESS",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "RATE_LIMIT_ANALYTICS",
+      "namespace_id": "1003",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ],
+
+  // Observability
+  "observability": {
+    "enabled": true
+  },
+
+  // Compatibility flags for modern JavaScript
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

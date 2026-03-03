@@ -1,0 +1,66 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "askito-contentprocessing",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+
+  // Hyperdrive connection to Neon Postgres
+  "hyperdrive": [
+    {
+      "binding": "DATABASE",
+      "id": "67e5c6e6dd21422e8f5cd8d974e8fd6a"
+    }
+  ],
+
+  // KV namespace for content caching
+  "kv_namespaces": [
+    {
+      "binding": "CONTENT_CACHE",
+      "id": "43dda2b3206b428cb965a23eeb8eec61"
+    }
+  ],
+
+  // R2 bucket for HTML storage
+  "r2_buckets": [
+    {
+      "binding": "CONTENT_STORAGE",
+      "bucket_name": "askito-content"
+    }
+  ],
+
+  // Queues - consume content processing, produce emails
+  "queues": {
+    "consumers": [
+      {
+        "queue": "content-processing",
+        "max_batch_size": 10,
+        "max_batch_timeout": 30,
+        "max_retries": 3,
+        "dead_letter_queue": "content-processing-dlq"
+      }
+    ],
+    "producers": [
+      {
+        "binding": "EMAIL_QUEUE",
+        "queue": "askito-emails"
+      }
+    ]
+  },
+
+  // Workflow definition
+  "workflows": [
+    {
+      "name": "content-processing",
+      "binding": "CONTENT_WORKFLOW",
+      "class_name": "ContentProcessingWorkflow"
+    }
+  ],
+
+  // Observability
+  "observability": {
+    "enabled": true
+  }
+}
