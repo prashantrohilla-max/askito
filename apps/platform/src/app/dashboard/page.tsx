@@ -19,6 +19,7 @@ import {
 	RefreshCw,
 	FileText,
 	BarChart3,
+	Pencil,
 } from "lucide-react";
 import { sanitizeHtml } from "@/lib/sanitize";
 
@@ -82,6 +83,9 @@ export default function DashboardPage() {
 	const [activeTab, setActiveTab] = useState<TabValue>("processed");
 	const [expandedId, setExpandedId] = useState<string | null>(null);
 	const [actionLoading, setActionLoading] = useState<string | null>(null);
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const [editResult, setEditResult] = useState<ContentResult | null>(null);
+	const [saveLoading, setSaveLoading] = useState(false);
 	const [page, setPage] = useState(1);
 	const [pagination, setPagination] = useState({
 		totalPages: 0,
@@ -171,6 +175,67 @@ export default function DashboardPage() {
 	async function handleSignOut() {
 		await signOut();
 		router.push("/login");
+	}
+
+	function startEditing(item: ContentItem) {
+		if (!item.result) return;
+		setEditingId(item.id);
+		setEditResult(JSON.parse(JSON.stringify(item.result)));
+	}
+
+	function cancelEditing() {
+		setEditingId(null);
+		setEditResult(null);
+	}
+
+	async function saveEdit(contentId: string) {
+		if (!editResult) return;
+		setSaveLoading(true);
+		try {
+			const response = await fetch(`/api/content/${contentId}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ result: editResult }),
+			});
+			if (response.ok) {
+				setContentList((prev) =>
+					prev.map((item) =>
+						item.id === contentId ? { ...item, result: editResult } : item
+					)
+				);
+				setEditingId(null);
+				setEditResult(null);
+			}
+		} catch {
+			console.error("Failed to save content");
+		} finally {
+			setSaveLoading(false);
+		}
+	}
+
+	function updateSummary(value: string) {
+		if (!editResult?.summary) return;
+		setEditResult({
+			...editResult,
+			summary: { ...editResult.summary, content: value },
+		});
+	}
+
+	function updateQuestion(index: number, field: "question" | "answer", value: string) {
+		if (!editResult?.questions) return;
+		const questions = [...editResult.questions];
+		questions[index] = { ...questions[index], [field]: value };
+		setEditResult({ ...editResult, questions });
+	}
+
+	function updateCta(qIndex: number, field: string, value: string) {
+		if (!editResult?.questions) return;
+		const questions = [...editResult.questions];
+		questions[qIndex] = {
+			...questions[qIndex],
+			cta: { ...questions[qIndex].cta, [field]: value },
+		};
+		setEditResult({ ...editResult, questions });
 	}
 
 	function timeAgo(dateStr: string): string {
@@ -382,15 +447,134 @@ export default function DashboardPage() {
 															)}
 														</div>
 													</div>
+													<div className="flex items-center gap-1">
+													{item.result && (item.status === "processed" || item.status === "live") && editingId !== item.id && (
+														<button
+															onClick={() => startEditing(item)}
+															className="text-neutral-400 hover:text-neutral-600 p-1"
+															title="Edit content"
+														>
+															<Pencil className="w-4 h-4" />
+														</button>
+													)}
 													<button
-														onClick={() => setExpandedId(null)}
+														onClick={() => { setExpandedId(null); cancelEditing(); }}
 														className="text-neutral-400 hover:text-neutral-600 p-1"
 													>
 														<X className="w-5 h-5" />
 													</button>
 												</div>
+												</div>
 
-												{item.result ? (
+												{editingId === item.id && editResult ? (
+													<>
+														{/* Editable Summary */}
+														{editResult.summary && (
+															<div className="mb-4">
+																<h4 className="text-sm font-medium text-neutral-700 mb-2">
+																	Summary
+																</h4>
+																<textarea
+																	className="w-full bg-white border border-neutral-300 rounded-lg p-4 text-sm text-neutral-700 min-h-[100px] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																	value={editResult.summary.content}
+																	onChange={(e) => updateSummary(e.target.value)}
+																/>
+															</div>
+														)}
+
+														{/* Editable Questions */}
+														{editResult.questions && editResult.questions.length > 0 && (
+															<div className="mb-4">
+																<h4 className="text-sm font-medium text-neutral-700 mb-2">
+																	Questions &amp; Answers ({editResult.questions.length})
+																</h4>
+																<div className="space-y-3">
+																	{editResult.questions.map((q, qi) => (
+																		<div
+																			key={q.id}
+																			className="bg-neutral-50 rounded-lg p-4 space-y-3"
+																		>
+																			<div>
+																				<label className="text-xs font-medium text-neutral-500 mb-1 block">Question</label>
+																				<input
+																					type="text"
+																					className="w-full bg-white border border-neutral-300 rounded px-3 py-2 text-sm font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																					value={q.question}
+																					onChange={(e) => updateQuestion(qi, "question", e.target.value)}
+																				/>
+																			</div>
+																			<div>
+																				<label className="text-xs font-medium text-neutral-500 mb-1 block">Answer</label>
+																				<textarea
+																					className="w-full bg-white border border-neutral-300 rounded px-3 py-2 text-sm text-neutral-600 min-h-[80px] focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																					value={q.answer}
+																					onChange={(e) => updateQuestion(qi, "answer", e.target.value)}
+																				/>
+																			</div>
+																			{q.cta && (
+																				<div className="border-t border-neutral-200 pt-3 mt-2">
+																					<label className="text-xs font-medium text-neutral-500 mb-2 block">CTA</label>
+																					<div className="grid grid-cols-2 gap-2">
+																						<input
+																							type="text"
+																							placeholder="Headline"
+																							className="bg-white border border-neutral-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																							value={q.cta.headline}
+																							onChange={(e) => updateCta(qi, "headline", e.target.value)}
+																						/>
+																						<input
+																							type="text"
+																							placeholder="Sub-headline"
+																							className="bg-white border border-neutral-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																							value={q.cta.sub_headline}
+																							onChange={(e) => updateCta(qi, "sub_headline", e.target.value)}
+																						/>
+																						<input
+																							type="text"
+																							placeholder="Button text"
+																							className="bg-white border border-neutral-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																							value={q.cta.button_text}
+																							onChange={(e) => updateCta(qi, "button_text", e.target.value)}
+																						/>
+																						<input
+																							type="text"
+																							placeholder="Link URL"
+																							className="bg-white border border-neutral-300 rounded px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+																							value={q.cta.link}
+																							onChange={(e) => updateCta(qi, "link", e.target.value)}
+																						/>
+																					</div>
+																				</div>
+																			)}
+																		</div>
+																	))}
+																</div>
+															</div>
+														)}
+
+														{/* Save / Cancel */}
+														<div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100 mb-2">
+															<Button
+																variant="outline"
+																size="sm"
+																onClick={cancelEditing}
+																disabled={saveLoading}
+															>
+																Cancel
+															</Button>
+															<Button
+																size="sm"
+																onClick={() => saveEdit(item.id)}
+																disabled={saveLoading}
+															>
+																{saveLoading ? (
+																	<Loader2 className="w-4 h-4 mr-1 animate-spin" />
+																) : null}
+																Save Changes
+															</Button>
+														</div>
+													</>
+												) : item.result ? (
 													<>
 														{/* Summary */}
 														{item.result.summary && (
@@ -449,6 +633,7 @@ export default function DashboardPage() {
 												)}
 
 												{/* Actions */}
+												{editingId !== item.id && (
 												<div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100">
 													{item.status === "processed" && (
 														<>
@@ -511,6 +696,7 @@ export default function DashboardPage() {
 														</>
 													)}
 												</div>
+												)}
 											</div>
 										)}
 									</div>

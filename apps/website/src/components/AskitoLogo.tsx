@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 interface AskitoLogoProps {
 	className?: string;
 }
@@ -5,9 +7,18 @@ interface AskitoLogoProps {
 export const AskitoLogo: React.FC<AskitoLogoProps> = ({ className }) => {
 	return (
 		<span
-			className={`logo text-primary-600 font-extrabold text-xl tracking-tight ${className || ""}`}
+			className={`flex items-center gap-2 ${className || ""}`}
 		>
-			askito.
+			<Image
+				src="/askito-logo.svg"
+				alt=""
+				width={28}
+				height={28}
+				className="rounded-md"
+			/>
+			<span className="text-primary-600 font-extrabold text-xl tracking-tight">
+				askito
+</span>
 		</span>
 	);
 };
